@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ComplianceHub — Employee Onboarding Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">&#9632;</span>
+      ComplianceHub
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="departments">Departments</button>
+      <button class="nav-btn" data-view="upload">Upload Document</button>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ============ DASHBOARD VIEW ============ -->
+    <section id="view-dashboard" class="view active">
+      <div class="page-header">
+        <h1>Compliance Dashboard</h1>
+        <p class="page-desc">Real-time compliance status powered by structured content references</p>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="section-header">
+        <h2>Employees</h2>
+        <div class="filter-bar">
+          <select id="dept-filter">
+            <option value="all">All Departments</option>
+          </select>
+        </div>
+      </div>
+      <div class="employee-grid" id="employee-grid">
+        <div class="loading-state">Loading employees...</div>
+      </div>
+    </section>
+
+    <!-- ============ EMPLOYEE DETAIL VIEW ============ -->
+    <section id="view-employee" class="view">
+      <button class="back-btn" id="back-to-dashboard">&larr; Back to Dashboard</button>
+      <div id="employee-detail"></div>
+    </section>
+
+    <!-- ============ DEPARTMENTS VIEW ============ -->
+    <section id="view-departments" class="view">
+      <div class="page-header">
+        <h1>Department Compliance</h1>
+        <p class="page-desc">Compliance overview by department — powered by content references</p>
+      </div>
+      <div id="departments-list">
+        <div class="loading-state">Loading departments...</div>
+      </div>
+    </section>
+
+    <!-- ============ UPLOAD VIEW ============ -->
+    <section id="view-upload" class="view">
+      <div class="upload-container">
+        <!-- Step 1: Select employee + upload -->
+        <div id="upload-step-1">
+          <div class="page-header">
+            <h1>Upload Document</h1>
+            <p class="page-desc">Select an employee and upload their ID document for AI extraction</p>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="employee-select">Employee</label>
+              <select id="employee-select">
+                <option value="">Choose an employee...</option>
+              </select>
+            </div>
+          </div>
+          <div id="new-employee-panel" class="new-emp-panel hidden">
+            <div class="new-emp-badge">&#10024; New Employee from Document</div>
+            <p class="new-emp-hint">Select a department, then upload the employee's ID document. Their name and details will be extracted automatically.</p>
+            <div class="field">
+              <label for="new-emp-dept">Department</label>
+              <select id="new-emp-dept">
+                <option value="">Select department...</option>
+              </select>
+            </div>
+          </div>
+          <div id="employee-missing" class="missing-info hidden"></div>
+          <div id="upload-area" class="upload-area hidden">
+            <input type="file" id="file-input" accept="image/jpeg,image/jpg,image/png,image/webp" hidden>
+            <div id="drop-zone" class="drop-zone">
+              <span class="drop-icon">&#128196;</span>
+              <p>Drop your document image here or click to browse</p>
+              <p class="hint">JPEG, PNG, WebP &mdash; Max 10MB</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extraction progress tracker (sibling of steps so it stays visible) -->
+        <div id="upload-spinner" class="spinner hidden">
+          <div class="spinner-ring"></div>
+          <p>Extracting document with AI...</p>
+        </div>
+
+        <!-- Step 2: Verify extracted data -->
+        <div id="upload-step-2" class="hidden">
+          <div class="page-header">
+            <h1>Verify Extracted Data</h1>
+            <p class="page-desc">Review the AI-extracted information and correct any errors</p>
+          </div>
+          <div id="auto-match-info" class="match-badge hidden"></div>
+          <div id="identity-warning" class="identity-warning hidden"></div>
+          <form id="verify-form">
+            <div class="field-grid">
+              <div class="field">
+                <label for="v-fullName">Full Name</label>
+                <input type="text" id="v-fullName">
+              </div>
+              <div class="field">
+                <label for="v-dob">Date of Birth</label>
+                <input type="text" id="v-dob" placeholder="YYYY-MM-DD">
+              </div>
+              <div class="field">
+                <label for="v-documentNumber">Document Number</label>
+                <input type="text" id="v-documentNumber">
+              </div>
+              <div class="field">
+                <label for="v-address">Address</label>
+                <input type="text" id="v-address">
+              </div>
+            </div>
+            <div class="field">
+              <label for="v-requirement">Fulfills Requirement</label>
+              <select id="v-requirement">
+                <option value="">Select requirement...</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-verify">Cancel</button>
+              <button type="submit" class="btn btn-primary">Confirm &amp; Save</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 3: Result -->
+        <div id="upload-step-3" class="hidden">
+          <div id="upload-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MANDATORY GAPS VIEW ============ -->
+    <section id="view-gaps" class="view">
+      <div class="page-header">
+        <h1>Mandatory Document Gaps</h1>
+        <p class="page-desc">All employees missing mandatory documents — cross-department analysis</p>
+      </div>
+      <div id="gaps-list">
+        <div class="loading-state">Loading...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Built with <a href="https://www.sanity.io" target="_blank">Sanity</a> structured content &amp; MCP Server &mdash; Hackathon 2026</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
